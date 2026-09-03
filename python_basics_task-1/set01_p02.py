@@ -1,0 +1,12 @@
+from array import array
+arr=array('i',map(int,input().split()))
+arr.append(60)
+print("After append  : ",arr)
+arr.insert(1,15)
+print("After insert  : ",arr)
+arr.remove(30)
+print("After remove  : ",arr)
+arr.pop(0)
+print("After pop  : ",arr)
+arr.reverse()
+print("After reverse  : ",arr)
