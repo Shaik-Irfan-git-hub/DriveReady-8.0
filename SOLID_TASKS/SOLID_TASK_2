@@ -1,0 +1,59 @@
+from abc import ABC,abstractmethod
+class Processor(ABC):
+    @abstractmethod
+    def pay(self,amount,payment_mode):
+        # return f'amount:{amount} {payment_mode} processing through stripe'
+        pass
+class Payment(ABC):
+    @abstractmethod
+    def pay(self,amount):
+        pass
+class Stripe(Processor):
+    def pay(self,amount,payment_mode):
+        return f'amount:{amount} {payment_mode} processing through stripe'
+    
+class RazorPay(Processor):
+    def pay(self,amount,payment_mode):
+        return f'amount:{amount} {payment_mode} processing through Razor pay'
+    
+class Refundable(ABC):
+    @abstractmethod
+    def refund(self,amount):
+        pass
+class CreditCardPayment(Payment,Refundable):
+    def pay(self,amount,provider):
+        return provider.pay(amount,'credit card')
+    def refund(self,amount):
+        return f'amount:{amount} will be refuded with in 10 working days'
+class UpiPayment(Payment,Refundable):
+    def pay(self,amount,provider):
+        return provider.pay(amount,'UPI')
+    def refund(self,amount):
+        return f'amount:{amount} will be refuded with in 11 working days'
+class CashPayment(Payment):
+    def pay(self,amount):
+        return f'amount: {amount} paying through cash'
+    def refund(self,amount):
+        return f'amount:{amount} will be refuded with in 12 working days'
+class PayPalPayment(Payment,Refundable):
+    def pay(self,amount,provider):
+        return provider.pay(amount,'Paypal')
+    def refund(self,amount):
+        return f'amount:{amount} will be refuded with in 10 working days'
+class WalletPayment(Payment,Refundable):
+    def pay(self,amount,provider):
+        return provider.pay(amount,'Wallet')
+def validate(amount):
+    if amount<=0:
+        raise ValueError(f"Amount can't be negative")
+
+def refund(payment_mode,amount):
+    validate(amount)
+    return payment_mode.refund(amount)
+
+def process_payment(payment_mode,amount,processor=None):
+    if processor is None:
+        return payment_mode.pay(amount)
+    return (payment_mode.pay(amount,processor))
+
+print(process_payment(UpiPayment(),1000,RazorPay()))
